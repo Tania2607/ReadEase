@@ -1,5 +1,6 @@
 import { useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
 import ShopContext from '../context/ShopContext';
 import AuthContext from '../context/AuthContext';
 import { motion } from 'framer-motion';
@@ -7,7 +8,7 @@ import { FaLock, FaCreditCard, FaShieldAlt, FaCheckCircle, FaArrowLeft } from 'r
 import { SiRazorpay } from 'react-icons/si';
 
 const Payment = () => {
-    const { cart } = useContext(ShopContext);
+    const { cart, clearCart } = useContext(ShopContext);
     const { user } = useContext(AuthContext);
     const navigate = useNavigate();
     const [paymentMethod, setPaymentMethod] = useState('razorpay');
@@ -23,16 +24,73 @@ const Payment = () => {
     const handlePayment = async () => {
         setProcessing(true);
 
-        // Simulate payment processing
-        setTimeout(() => {
+        try {
+            // Simulate payment processing
+            await new Promise(resolve => setTimeout(resolve, 2000));
+
+            // Map cart items to order items format
+            const orderItems = cart.map(item => ({
+                title: item.title,
+                qty: item.qty,
+                image: item.image,
+                price: item.price,
+                productId: item.productId
+            }));
+
+            // Create order after successful payment
+            const orderData = {
+                orderItems: orderItems,
+                shippingAddress: {
+                    address: 'Shipping Address',
+                    city: 'City',
+                    postalCode: '000000',
+                    country: 'India'
+                },
+                paymentMethod: paymentMethod,
+                itemsPrice: Number(cart.reduce((acc, item) => acc + item.price * item.qty, 0).toFixed(2)),
+                taxPrice: taxPrice,
+                shippingPrice: shippingPrice,
+                totalPrice: Number(totalPrice)
+            };
+
+            const config = { headers: { Authorization: `Bearer ${user.token}` } };
+            const { data } = await axios.post(
+                'http://localhost:5000/api/orders',
+                orderData,
+                config
+            );
+
+            console.log('✅ Order created:', data._id);
+
+            // Mark order as paid
+            await axios.put(
+                `http://localhost:5000/api/orders/${data._id}/pay`,
+                {
+                    id: 'SIM_' + Date.now(),
+                    status: 'COMPLETED',
+                    update_time: new Date().toISOString(),
+                    email_address: user.email
+                },
+                config
+            );
+
+            console.log('💳 Order marked as paid');
+
+            // Clear cart after successful payment
+            await clearCart();
+
             setProcessing(false);
             setPaymentSuccess(true);
 
-            // Redirect to success page after 2 seconds
+            // Redirect to profile page after 2 seconds (to show updated orders)
             setTimeout(() => {
-                navigate('/');
+                navigate('/profile');
             }, 2000);
-        }, 2000);
+        } catch (error) {
+            console.error('Payment Error:', error.response?.data || error.message);
+            setProcessing(false);
+            alert('Payment failed: ' + (error.response?.data?.message || error.message));
+        }
     };
 
     if (paymentSuccess) {

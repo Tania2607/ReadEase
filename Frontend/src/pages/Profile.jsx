@@ -4,7 +4,7 @@ import ShopContext from '../context/ShopContext';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { motion } from 'framer-motion';
-import { FaUser, FaEnvelope, FaCalendar, FaShoppingBag, FaHeart, FaShoppingCart, FaEdit, FaSave, FaTimes } from 'react-icons/fa';
+import { FaUser, FaEnvelope, FaCalendar, FaShoppingBag, FaHeart, FaShoppingCart, FaEdit, FaSave, FaTimes, FaSync } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 
 const Profile = () => {
@@ -17,6 +17,28 @@ const Profile = () => {
     const [email, setEmail] = useState('');
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [refreshing, setRefreshing] = useState(false);
+
+    const fetchOrders = async () => {
+        if (!user) return;
+        try {
+            setLoading(true);
+            const config = { headers: { Authorization: `Bearer ${user.token}` } };
+            const { data } = await axios.get('http://localhost:5000/api/orders/myorders', config);
+            setOrders(data);
+        } catch (error) {
+            console.error('Failed to fetch orders:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleRefreshOrders = async () => {
+        setRefreshing(true);
+        await fetchOrders();
+        setRefreshing(false);
+        toast.success('Orders updated!');
+    };
 
     useEffect(() => {
         if (!user) {
@@ -28,18 +50,6 @@ const Profile = () => {
         setEmail(user.email);
 
         // Fetch user orders
-        const fetchOrders = async () => {
-            try {
-                const config = { headers: { Authorization: `Bearer ${user.token}` } };
-                const { data } = await axios.get('http://localhost:5000/api/orders/myorders', config);
-                setOrders(data);
-            } catch (error) {
-                console.error('Failed to fetch orders:', error);
-            } finally {
-                setLoading(false);
-            }
-        };
-
         fetchOrders();
     }, [user, navigate]);
 
@@ -246,10 +256,20 @@ const Profile = () => {
                     transition={{ delay: 0.5 }}
                     className="bg-white rounded-3xl shadow-xl p-8"
                 >
-                    <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
-                        <FaShoppingBag className="text-primary" />
-                        Recent Orders
-                    </h2>
+                    <div className="flex items-center justify-between mb-6">
+                        <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
+                            <FaShoppingBag className="text-primary" />
+                            Recent Orders
+                        </h2>
+                        <button
+                            onClick={handleRefreshOrders}
+                            disabled={refreshing}
+                            className="flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-lg font-semibold hover:bg-primary/20 transition-all disabled:opacity-50"
+                        >
+                            <FaSync className={`${refreshing ? 'animate-spin' : ''}`} />
+                            {refreshing ? 'Refreshing...' : 'Refresh'}
+                        </button>
+                    </div>
 
                     {loading ? (
                         <div className="text-center py-12">

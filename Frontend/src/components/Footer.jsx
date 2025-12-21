@@ -54,10 +54,10 @@ const Footer = () => {
                     <div>
                         <h4 className="text-xl font-bold mb-8 text-white">Support</h4>
                         <ul className="space-y-4 text-gray-400">
-                            <li><a href="#" className="hover:text-primary transition-colors hover:pl-2 inline-block duration-300">Help Center</a></li>
-                            <li><a href="#" className="hover:text-primary transition-colors hover:pl-2 inline-block duration-300">Shipping & Returns</a></li>
-                            <li><a href="#" className="hover:text-primary transition-colors hover:pl-2 inline-block duration-300">Privacy Policy</a></li>
-                            <li><a href="#" className="hover:text-primary transition-colors hover:pl-2 inline-block duration-300">Terms of Service</a></li>
+                            <li><Link to="/help-center" className="hover:text-primary transition-colors hover:pl-2 inline-block duration-300">Help Center</Link></li>
+                            <li><Link to="/shipping-returns" className="hover:text-primary transition-colors hover:pl-2 inline-block duration-300">Shipping & Returns</Link></li>
+                            <li><Link to="/privacy-policy" className="hover:text-primary transition-colors hover:pl-2 inline-block duration-300">Privacy Policy</Link></li>
+                            <li><Link to="/terms-of-service" className="hover:text-primary transition-colors hover:pl-2 inline-block duration-300">Terms of Service</Link></li>
                         </ul>
                     </div>
 

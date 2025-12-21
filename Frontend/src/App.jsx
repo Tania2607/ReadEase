@@ -16,6 +16,10 @@ import Payment from "./pages/Payment";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Profile from "./pages/Profile";
+import HelpCenter from "./pages/HelpCenter";
+import ShippingReturns from "./pages/ShippingReturns";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import TermsOfService from "./pages/TermsOfService";
 
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -48,6 +52,12 @@ function App() {
                                 {/* AUTH */}
                                 <Route path="/login" element={<Login />} />
                                 <Route path="/signup" element={<Signup />} />
+
+                                {/* FOOTER PAGES */}
+                                <Route path="/help-center" element={<HelpCenter />} />
+                                <Route path="/shipping-returns" element={<ShippingReturns />} />
+                                <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                                <Route path="/terms-of-service" element={<TermsOfService />} />
                             </Routes>
                         </main>
 

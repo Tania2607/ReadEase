@@ -32,7 +32,8 @@ const Signup = () => {
             try {
                 await register(name, email, password);
             } catch (error) {
-                toast.error(error.response?.data?.message || 'Registration Failed');
+                const msg = error?.response?.data?.message || error || 'Registration Failed';
+                toast.error(msg);
             }
         }
     };

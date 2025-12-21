@@ -78,6 +78,12 @@ export const ShopProvider = ({ children }) => {
       );
       setCart(data);
 
+      // If book is being added from wishlist, remove it from wishlist
+      const isInWishlist = wishlist.some(item => item.productId === product.productId);
+      if (isInWishlist) {
+        await removeFromWishlist(product.productId);
+      }
+
       // Show appropriate message based on whether it's an update or new addition
       if (existingItem) {
         showToast("success", "Cart updated successfully!");
@@ -150,6 +156,30 @@ export const ShopProvider = ({ children }) => {
   };
 
   // --------------------------
+  // Clear Cart (after successful payment)
+  // --------------------------
+  const clearCart = async () => {
+    if (!user) {
+      return;
+    }
+
+    try {
+      const config = { headers: { Authorization: `Bearer ${user.token}` } };
+      // Call backend to clear cart after payment
+      await axios.delete(
+        "http://localhost:5000/api/users/cart/clear",
+        config
+      );
+      setCart([]);
+      console.log("🧹 Cart cleared after payment");
+    } catch (error) {
+      console.error("Cart Clear Error:", error.response?.data || error.message);
+      // Still clear locally even if API call fails
+      setCart([]);
+    }
+  };
+
+  // --------------------------
   // Remove from Wishlist
   // --------------------------
   const removeFromWishlist = async (productId) => {
@@ -183,6 +213,7 @@ export const ShopProvider = ({ children }) => {
         removeFromCart,
         addToWishlist,
         removeFromWishlist,
+        clearCart,
       }}
     >
       {children}

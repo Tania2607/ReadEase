@@ -54,13 +54,30 @@ const importData = async () => {
         const categories = ['Fiction', 'Thriller', 'Romance', 'Fantasy', 'Self-help', 'Biography', 'Mystery', 'Science Fiction'];
         let books = [];
 
+        // Static prices for each category
+        const staticPrices = {
+            'Fiction': 299,
+            'Thriller': 349,
+            'Romance': 279,
+            'Fantasy': 399,
+            'Self-help': 449,
+            'Biography': 499,
+            'Mystery': 329,
+            'Science Fiction': 379
+        };
+
         for (const category of categories) {
             console.log(`Fetching ${category} books...`);
             const { data } = await axios.get(`https://www.googleapis.com/books/v1/volumes?q=subject:${category}&key=${process.env.GOOGLE_BOOKS_API_KEY}&maxResults=6&langRestrict=en`);
             
             if (data.items) {
-                const categoryBooks = data.items.map(item => {
+                const categoryBooks = data.items.map((item, index) => {
                     const info = item.volumeInfo;
+                    // Vary price slightly for different books in same category (±10%)
+                    const basePrice = staticPrices[category];
+                    const priceVariation = basePrice * 0.1 * (index % 3 === 0 ? -1 : index % 3 === 1 ? 0 : 1);
+                    const finalPrice = Math.round(basePrice + priceVariation);
+
                     return {
                         user: adminUserId,
                         title: info.title,
@@ -68,12 +85,12 @@ const importData = async () => {
                         image: info.imageLinks ? (info.imageLinks.thumbnail || info.imageLinks.smallThumbnail).replace('http:', 'https:') : 'https://via.placeholder.com/150',
                         description: info.description || 'No description available.',
                         category: category,
-                        price: Math.floor(Math.random() * 50) + 10,
-                        countInStock: Math.floor(Math.random() * 20) + 5,
-                        rating: info.averageRating || (Math.random() * 2 + 3).toFixed(1), // Random 3-5 if missing
-                        numReviews: info.ratingsCount || Math.floor(Math.random() * 100),
-                        isFastDelivery: Math.random() > 0.5,
-                        deliveryDays: Math.floor(Math.random() * 5) + 2
+                        price: finalPrice,
+                        countInStock: 20,
+                        rating: info.averageRating || 4.5,
+                        numReviews: info.ratingsCount || 50,
+                        isFastDelivery: true,
+                        deliveryDays: 3
                     };
                 });
                 books = [...books, ...categoryBooks];
